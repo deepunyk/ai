@@ -1,5 +1,11 @@
 # @tanstack/ai
 
+## 1.16.1
+
+### Patch Changes
+
+- [#2524](https://github.com/TanStack/ai/pull/2524) [`4f2ed1c`](https://github.com/TanStack/ai/commit/4f2ed1c6153db2ca3b3b148662633a05169dc7de) - Resolve the assistant message owning `toolCallId` before falling back to `getActiveAssistantMessageId()` when applying approval interrupt state in `StreamProcessor`.
+
 ## 1.16.0
 
 ### Minor Changes

@@ -1,5 +1,17 @@
 # @tanstack/ai-harness
 
+## 0.11.0
+
+### Minor Changes
+
+- [#2543](https://github.com/TanStack/ai/pull/2543) [`54aa80a`](https://github.com/TanStack/ai/commit/54aa80a2a4b2f70649d0c92f41c68823fdbc423d) - `workspaceTools()` has a `cwd` option: the working folder of a thread that has no `cwd` setting, relative to `root`. Relative paths, `bash`, and the system prompt start there, and `formatter()` resolves a relative write path from the same folder. The `cwd` thread setting still wins over it. A folder outside `root` is refused, like the setting. The thread does not store the option, so a harness can start every thread in one folder of a monorepo without an `updateThreadSettings` call for each thread.
+
+### Patch Changes
+
+- Updated dependencies [[`4f2ed1c`](https://github.com/TanStack/ai/commit/4f2ed1c6153db2ca3b3b148662633a05169dc7de)]:
+  - @tanstack/ai@1.16.1
+  - @tanstack/ai-persistence@1.2.0
+
 ## 0.10.0
 
 ### Minor Changes

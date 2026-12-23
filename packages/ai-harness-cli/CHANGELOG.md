@@ -1,5 +1,15 @@
 # @tanstack/ai-harness-cli
 
+## 0.1.10
+
+### Patch Changes
+
+- Updated dependencies [[`4f2ed1c`](https://github.com/TanStack/ai/commit/4f2ed1c6153db2ca3b3b148662633a05169dc7de), [`54aa80a`](https://github.com/TanStack/ai/commit/54aa80a2a4b2f70649d0c92f41c68823fdbc423d)]:
+  - @tanstack/ai@1.16.1
+  - @tanstack/ai-harness@0.11.0
+  - @tanstack/ai-acp@1.2.4
+  - @tanstack/ai-mcp@1.5.3
+
 ## 0.1.9
 
 ### Patch Changes

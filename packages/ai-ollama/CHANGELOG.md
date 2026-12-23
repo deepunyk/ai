@@ -1,5 +1,14 @@
 # @tanstack/ai-ollama
 
+## 1.2.2
+
+### Patch Changes
+
+- [#2549](https://github.com/TanStack/ai/pull/2549) [`5fcbc72`](https://github.com/TanStack/ai/commit/5fcbc728901f1ed59860d5ff257dc5cb42758a0f) - Keep the text and reasoning that arrive on the final `done: true` chunk of an Ollama chat stream. Ollama flushes what its tool-call and think-tag parsers still hold back on that chunk, and the adapter dropped it, so a reply could lose its tail (or all of it, when it looked like the start of a tool call). The chunk now goes through the same handling as the others before the run finishes.
+
+- Updated dependencies [[`4f2ed1c`](https://github.com/TanStack/ai/commit/4f2ed1c6153db2ca3b3b148662633a05169dc7de)]:
+  - @tanstack/ai@1.16.1
+
 ## 1.2.1
 
 ### Patch Changes

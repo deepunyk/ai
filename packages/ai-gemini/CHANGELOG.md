@@ -1,5 +1,16 @@
 # @tanstack/ai-gemini
 
+## 1.8.1
+
+### Patch Changes
+
+- [#2560](https://github.com/TanStack/ai/pull/2560) [`d54effc`](https://github.com/TanStack/ai/commit/d54effcf7b8f48a972421efccee1d2b3379478d0) - When a Gemini request fails and the client error carries a status, the `RUN_ERROR` now carries it as `status`, like the other adapters. This covers chat, structured output, agentic video and the experimental Interactions adapter. Before, the status survived only inside the error message.
+
+- [#2554](https://github.com/TanStack/ai/pull/2554) [`3b754b6`](https://github.com/TanStack/ai/commit/3b754b6096dbc08c77e4c38a3a3f9d0601dae9e9) - Fix Gemini `generateContent` usage so `promptTokens` includes `toolUsePromptTokenCount`. With built-in tools such as URL context or Google Search, the tool results are billed as input and counted in `totalTokenCount`, but `promptTokens` left them out, so it no longer added up with `completionTokens` to `totalTokens`. The same applies to the Gemini Live (realtime) usage. Usage from the Interactions API is not changed.
+
+- Updated dependencies [[`4f2ed1c`](https://github.com/TanStack/ai/commit/4f2ed1c6153db2ca3b3b148662633a05169dc7de)]:
+  - @tanstack/ai@1.16.1
+
 ## 1.8.0
 
 ### Minor Changes

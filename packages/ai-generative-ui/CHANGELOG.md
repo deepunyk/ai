@@ -1,5 +1,15 @@
 # @tanstack/ai-generative-ui
 
+## 0.2.1
+
+### Patch Changes
+
+- [#2532](https://github.com/TanStack/ai/pull/2532) [`71ab876`](https://github.com/TanStack/ai/commit/71ab8760ff522aa18c38ca9fa1830e7fa6e70ef6) - Reject `createSurface` A2UI operations with malformed inline `components` so `A2uiSurfaceStore` records an `op-malformed` diagnostic instead of throwing.
+
+- Updated dependencies [[`4f2ed1c`](https://github.com/TanStack/ai/commit/4f2ed1c6153db2ca3b3b148662633a05169dc7de)]:
+  - @tanstack/ai@1.16.1
+  - @tanstack/ai-persistence@1.2.0
+
 ## 0.2.0
 
 ### Minor Changes
