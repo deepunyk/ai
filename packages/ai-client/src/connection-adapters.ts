@@ -3125,6 +3125,7 @@ export function webSocket(
       return pipe.iterable
     },
     async send(messages, data, abortSignal, runContext) {
+      if (abortSignal?.aborted) return
       const target = typeof url === 'function' ? url() : url
       const ws = openOnce(runIdQuery(target, runContext.runId), 'run')
       await waitOpen(ws)
@@ -3176,6 +3177,9 @@ export function webSocket(
         },
         { once: true },
       )
+      // Aborted during the handshake: the listener above never fires for an
+      // already-aborted signal, so the run frame must not go out.
+      if (abortSignal?.aborted) return
       const body = buildRunAgentInputBody(messages, data, runContext, {
         body: options.body,
       })

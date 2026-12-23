@@ -3446,7 +3446,6 @@ export class StreamProcessor {
         // maps. Fall back to locating the assistant message that actually owns
         // the tool-call part so the approval UI (part.state) still updates.
         const resolvedMessageId =
-          this.getActiveAssistantMessageId() ??
           this.toolCallToMessage.get(toolCallId) ??
           this.messages.find(
             (m) =>
@@ -3454,7 +3453,8 @@ export class StreamProcessor {
               m.parts.some(
                 (p) => p.type === 'tool-call' && p.id === toolCallId,
               ),
-          )?.id
+          )?.id ??
+          this.getActiveAssistantMessageId()
         if (resolvedMessageId) {
           this.messages = updateToolCallApproval(
             this.messages,
@@ -4306,6 +4306,9 @@ export class StreamProcessor {
     this.messages = []
     this.childProcessors.clear()
     this.childToolCalls.clear()
+    this.activityMessageIds.clear()
+    this.terminalToolCallIds.clear()
+    this.subagentIndex.clear()
   }
 
   /**

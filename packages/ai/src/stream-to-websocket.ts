@@ -400,6 +400,16 @@ export function resumeWebSocketStream<TOffset extends string = string>(
       if (abortController.signal.aborted) break
       socket.send(encodeWsFrame(chunk, getId(chunk)))
     }
+    // An error or close aborted the replay. close(1000) would look like a
+    // finished log, and the client would drop its resume pointer.
+    if (abortController.signal.aborted) {
+      try {
+        socket.close(1011, 'resume failed')
+      } catch {
+        // socket already closing/closed — nothing to do
+      }
+      return
+    }
     // Source exhausted = the durability log is complete/terminal; nothing more
     // will arrive on this read-only socket. Close so the client's reconnect
     // loop sees onclose and terminates (bounded) instead of awaiting a chunk

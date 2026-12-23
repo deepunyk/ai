@@ -618,15 +618,13 @@ function resolveBatchSize(batch: number | undefined): number {
 
 /**
  * Boundaries at which the batching producer flushes early, regardless of the
- * batch size: run-start, terminals, tool-call ends, and CUSTOM events that
- * are not high-volume adapter output.
+ * batch size: terminals, tool-call ends, and CUSTOM events that are not
+ * high-volume adapter output.
  *
- * `RUN_STARTED` matters especially for one-shot activities (image, speech,
- * transcription, summarize): they emit `RUN_STARTED`, then await the provider
- * for seconds, then a terminal. Without flushing `RUN_STARTED` the log stays
- * empty for the whole run, so a mount-time `joinRun` finds nothing and its
- * empty-log deadline fast-fails as "run gone" even though the run is alive.
- * Flushing it immediately makes the run resumable from the instant it starts.
+ * `RUN_STARTED` is not a boundary. `RUN_ACCEPTED_EVENT` is flushed first, so
+ * a join still finds a live run. The first `TEXT_MESSAGE_CONTENT` or
+ * `REASONING_MESSAGE_CONTENT` after `RUN_STARTED` flushes the batch that holds
+ * it. Anything else waits for `batchWaitMs` (default 50) or the batch size.
  *
  * CUSTOM progress events (compaction, tool progress, middleware) flush at
  * emit time so a live indicator can render. `process.stdout`,
@@ -647,17 +645,17 @@ function isDurabilityFlushBoundary(chunk: StreamChunk): boolean {
  * Name of the synthetic `CUSTOM` chunk a fresh durable producer appends to its
  * log before pulling the first real chunk.
  *
- * Flushing `RUN_STARTED` (above) makes a run joinable from the instant the
- * stream EMITS something — but a `chat()` whose middleware boots a sandbox
+ * `RUN_ACCEPTED_EVENT` makes a run joinable before the producer emits
+ * anything. A `chat()` whose middleware boots a sandbox
  * (create a container, install a CLI) legitimately emits nothing for minutes,
  * and during that window the log is empty. Every joiner's empty-log fail-fast
  * (`memoryStream`'s first-chunk deadline, the client's rejoin connect deadline)
  * then reads the run as gone — and the client clears its resume pointer, so a
  * reload during the boot window permanently orphans a run that is still going.
  *
- * This marker closes the window: it is appended (and flushed) before the
- * producer stream is first pulled, so a join always finds a first chunk within
- * milliseconds of the run being accepted. Takeover alignment is unaffected — a
+ * This marker closes the window: it is flushed while the first producer pull
+ * is in flight, so a join finds a chunk within milliseconds of the run being
+ * accepted. Takeover alignment is unaffected — a
  * journal replay cannot reproduce the marker, and alignment already skips
  * stored `CUSTOM` chunks as out-of-band for exactly that reason (see
  * `isBridgeCustomChunk` in `@tanstack/ai-sandbox`).

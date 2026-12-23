@@ -542,6 +542,24 @@ describe('resumeWebSocketStream', () => {
     expect(joiner.closeCode).toBe(1008)
   })
 
+  it('closes with 1011 when the socket errors during resume', async () => {
+    const adapter: StreamDurability = {
+      resumeFrom: () => '-1',
+      append: () => Promise.resolve([]),
+      read: async function* () {
+        yield { offset: 'off-1', chunk: ev.textContent('partial') }
+      },
+      close: () => Promise.resolve(),
+      snapshot: () => Promise.resolve([]),
+    }
+    const joiner = new FakeSocket()
+    resumeWebSocketStream(joiner, { adapter })
+    joiner.emitError()
+    await flush()
+    expect(joiner.closeCode).toBe(1011)
+    expect(joiner.sent).toHaveLength(0)
+  })
+
   it('closes with 1011 instead of leaking an unhandled rejection when the replay log throws', async () => {
     const failingAdapter: StreamDurability = {
       resumeFrom: () => 'off-1',

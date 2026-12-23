@@ -36,8 +36,6 @@ export class ClearedStreamTracker {
   private readonly clearedRunIds = new Set<string>()
   private readonly ignoredActiveRunIds = new Set<string>()
   private readonly clearedToolCallIds = new Set<string>()
-  private readonly messageIdsByRun = new Map<string, Set<string>>()
-  private readonly toolCallIdsByRun = new Map<string, Set<string>>()
   // Runs that started after the last clear. Their chunks always apply.
   private readonly liveRunIds = new Set<string>()
   private currentRunlessRunId: string | null = null
@@ -78,17 +76,17 @@ export class ClearedStreamTracker {
         this.ignoredActiveRunIds.add(runId)
         this.currentRunlessRunId = runId
       }
-      this.markIgnoredChunkIds(chunk, runId)
+      this.markIgnoredChunkIds(chunk)
       return true
     }
 
     if (runId && this.ignoredActiveRunIds.has(runId)) {
-      this.markIgnoredChunkIds(chunk, runId)
+      this.markIgnoredChunkIds(chunk)
       return true
     }
 
     if (this.isRunlessChunkFromIgnoredRun(chunk)) {
-      this.markIgnoredChunkIds(chunk, this.currentRunlessRunId ?? undefined)
+      this.markIgnoredChunkIds(chunk)
       return true
     }
 
@@ -123,20 +121,6 @@ export class ClearedStreamTracker {
     this.liveRunIds.delete(runId)
     this.ignoredActiveRunIds.delete(runId)
     this.clearedRunIds.delete(runId)
-    const runMsgIds = this.messageIdsByRun.get(runId)
-    if (runMsgIds) {
-      this.messageIdsByRun.delete(runId)
-      for (const msgId of runMsgIds) {
-        this.clearedMessageIds.delete(msgId)
-      }
-    }
-    const runToolIds = this.toolCallIdsByRun.get(runId)
-    if (runToolIds) {
-      this.toolCallIdsByRun.delete(runId)
-      for (const tcId of runToolIds) {
-        this.clearedToolCallIds.delete(tcId)
-      }
-    }
     if (this.currentRunlessRunId === runId) {
       this.currentRunlessRunId =
         this.ignoredActiveRunIds.values().next().value ?? null
@@ -146,8 +130,6 @@ export class ClearedStreamTracker {
   onSessionRunError(): void {
     this.ignoredActiveRunIds.clear()
     this.currentRunlessRunId = null
-    this.messageIdsByRun.clear()
-    this.toolCallIdsByRun.clear()
   }
 
   resetActiveRuns(): void {
@@ -160,37 +142,19 @@ export class ClearedStreamTracker {
     if (!runId) return null
     this.ignoredActiveRunIds.delete(runId)
     this.clearedRunIds.delete(runId)
-    this.messageIdsByRun.delete(runId)
-    this.toolCallIdsByRun.delete(runId)
     this.currentRunlessRunId =
       this.ignoredActiveRunIds.values().next().value ?? null
     return runId
   }
 
-  private markIgnoredChunkIds(chunk: StreamChunk, runId?: string): void {
+  private markIgnoredChunkIds(chunk: StreamChunk): void {
     const messageId = getChunkMessageId(chunk)
     if (messageId) {
       boundedSetAdd(this.clearedMessageIds, messageId)
-      if (runId) {
-        let bucket = this.messageIdsByRun.get(runId)
-        if (!bucket) {
-          bucket = new Set()
-          this.messageIdsByRun.set(runId, bucket)
-        }
-        bucket.add(messageId)
-      }
     }
     const toolCallId = getChunkToolCallId(chunk)
     if (toolCallId) {
       boundedSetAdd(this.clearedToolCallIds, toolCallId)
-      if (runId) {
-        let bucket = this.toolCallIdsByRun.get(runId)
-        if (!bucket) {
-          bucket = new Set()
-          this.toolCallIdsByRun.set(runId, bucket)
-        }
-        bucket.add(toolCallId)
-      }
     }
   }
 

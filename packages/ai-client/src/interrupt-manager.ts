@@ -652,6 +652,9 @@ export class InterruptManager<
     const firstPartyIndexes = this.countFirstPartyIndexes(
       frozenHydration.interrupts,
     )
+    for (const item of this.items) {
+      item.validationGeneration++
+    }
     this.items = frozenHydration.interrupts.map((interrupt) =>
       this.hydrateInterrupt(interrupt, frozenHydration, firstPartyIndexes),
     )
@@ -721,6 +724,9 @@ export class InterruptManager<
     }
     this.activeSubmissionOperation = undefined
     this.hydration = undefined
+    for (const item of this.items) {
+      item.validationGeneration++
+    }
     this.items = []
     this.snapshot = Object.freeze([])
     if (clearRootErrors) {
