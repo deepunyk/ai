@@ -3177,8 +3177,9 @@ export function webSocket(
         },
         { once: true },
       )
-      // Aborted during the handshake: the listener above never fires for an
-      // already-aborted signal, so the run frame must not go out.
+      // Aborted during the handshake: the session above already records the
+      // aborted signal (so a later close stays silent), but the run frame must
+      // not go out. The listener above never fires for an already-aborted signal.
       if (abortSignal?.aborted) return
       const body = buildRunAgentInputBody(messages, data, runContext, {
         body: options.body,

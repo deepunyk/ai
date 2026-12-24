@@ -184,6 +184,56 @@ function getMessageCacheEntry(message: UIMessage): MessageCacheEntry {
   return entry
 }
 
+function filterStandaloneInterrupts(
+  interrupts: ReadonlyArray<ChatUIInterrupt>,
+  inlineSet: ReadonlySet<string>,
+  callIds: ReadonlySet<string>,
+): Array<ChatUIInterrupt> {
+  return interrupts.filter((interrupt) => {
+    if (!isToolApproval(interrupt)) return true
+    if (!inlineSet.has(interrupt.toolName)) return true
+    return !callIds.has(interrupt.toolCallId)
+  })
+}
+
+export function selectChatInterrupts<
+  TActivities extends ReadonlyArray<AnyActivityTypeDefinition> | undefined =
+    undefined,
+>(
+  input: Pick<
+    ChatUISelectInput<TActivities>,
+    'messages' | 'interrupts' | 'inlineToolNames'
+  >,
+): Array<ChatUIInterrupt> {
+  const interrupts = input.interrupts ?? []
+  if (interrupts.length === 0) return []
+  const inlineToolNames = input.inlineToolNames
+  if (!inlineToolNames || inlineToolNames.length === 0) {
+    return [...interrupts]
+  }
+  const inlineSet = new Set(inlineToolNames)
+  let hasRelevantApproval = false
+  for (const interrupt of interrupts) {
+    if (isToolApproval(interrupt) && inlineSet.has(interrupt.toolName)) {
+      hasRelevantApproval = true
+      break
+    }
+  }
+  if (!hasRelevantApproval) return [...interrupts]
+
+  const callIds = new Set<string>()
+  for (let i = 0; i < input.messages.length; i++) {
+    const message = input.messages[i]
+    if (!message) continue
+    const ids = getMessageCacheEntry(message).callIds
+    for (let j = 0; j < ids.length; j++) {
+      const id = ids[j]
+      if (id !== undefined) callIds.add(id)
+    }
+  }
+  return filterStandaloneInterrupts(interrupts, inlineSet, callIds)
+}
+
 export function selectChatUI<
   TActivities extends ReadonlyArray<AnyActivityTypeDefinition> | undefined =
     undefined,
