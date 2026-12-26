@@ -322,9 +322,9 @@ The adapter sends the image in the form that its API accepts:
 
 Some more rules:
 
-- If these adapters know that the model has no image input, they do not send the images.
+- If a Responses adapter or a Chat Completions adapter knows that the model has no image input, it does not send the images.
 - An adapter that does not know the input types of the model sends the images. A result with only images then has the text `(image omitted: this model has no image input)`.
-- The Chat Completions adapters and `openRouterResponsesText` send only the text and the images of a result that has images. They do not send audio, video, or documents from it.
+- The Chat Completions adapters, `openRouterResponsesText`, and `ollamaText` send only the text and the images of a result that has images. They do not send audio, video, or documents from it.
 - When an adapter sends an image from a tool result, a `file` source is an error, except on `openaiText`. Use a `data` or `url` source.
 
 ### Provider support
